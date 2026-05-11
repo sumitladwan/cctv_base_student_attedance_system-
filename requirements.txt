@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pymongo
+certifi
+face_recognition
+python-multipart
+numpy
+opencv-python-headless
+motor
+openpyxl

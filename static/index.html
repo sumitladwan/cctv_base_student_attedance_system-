@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Face Attendance Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">Face<span>Attend</span> Pro</div>
+    <div class="logo-sub">Attendance Management</div>
+  </div>
+
+  <!-- CCTV Toggle -->
+  <div class="cam-pill cam-off" id="camPill">
+    <div class="cam-dot"></div>
+    <div class="cam-label" id="camLabel">CCTV Offline</div>
+    <div class="toggle-wrap">
+      <label class="toggle">
+        <input type="checkbox" id="toggle-cctv"/>
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" id="nav-dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" id="nav-attendance">
+        <span class="nav-icon">✅</span> Mark Attendance
+        <span class="nav-badge">Live</span>
+      </button>
+      <button class="nav-item" id="nav-records">
+        <span class="nav-icon">📋</span> View Records
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Students</div>
+      <button class="nav-item" id="nav-students">
+        <span class="nav-icon">👥</span> Manage Students
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Setup</div>
+      <button class="nav-item" id="nav-batches">
+        <span class="nav-icon">🗂️</span> Manage Batches
+      </button>
+      <button class="nav-item" id="nav-cctv">
+        <span class="nav-icon">📷</span> CCTV Manager
+      </button>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">AD</div>
+    <div>
+      <div class="user-name">Admin</div>
+      <div class="user-role">Super Admin</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-breadcrumb" id="topbar-breadcrumb">Main / <span>Dashboard</span></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-val" id="dash-total-students">—</div>
+          <div class="stat-sub">Enrolled across batches</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">🗂️</div>
+          <div class="stat-label">Total Batches</div>
+          <div class="stat-val" id="dash-total-batches">—</div>
+          <div class="stat-sub">Currently active</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Today Present</div>
+          <div class="stat-val" id="dash-today-present">—</div>
+          <div class="stat-sub" id="dash-date">Loading...</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">❌</div>
+          <div class="stat-label">Today Absent</div>
+          <div class="stat-val" id="dash-today-absent">—</div>
+          <div class="stat-sub">Failed to attend</div>
+        </div>
+      </div>
+      
+      <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">Quick Actions</div>
+        </div>
+        <div class="panel-body" style="display: flex; gap: 10px;">
+            <button onclick="document.getElementById('nav-students').click()" class="btn-sm btn-edit" style="padding: 10px 15px; font-size: 14px;">➕ Register Student</button>
+            <button onclick="document.getElementById('nav-attendance').click()" class="btn-sm" style="padding: 10px 15px; font-size: 14px; background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.3);">📸 Mark Attendance</button>
+            <button onclick="document.getElementById('nav-records').click()" class="btn-sm" style="padding: 10px 15px; font-size: 14px; background: rgba(139,92,246,0.1); color: var(--purple); border: 1px solid rgba(139,92,246,0.3);">📋 View Records</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Students Management View (merged register + list) -->
+    <section id="view-students" class="view">
+        <div class="grid2">
+
+            <!-- LEFT: Registered Students Table -->
+            <div class="panel">
+                <div class="panel-header" style="justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="panel-title">Registered Students</div>
+                        <div class="panel-count hidden" id="students-count-badge"></div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <select id="filter-students-batch" class="form-input" style="width: auto; padding: 6px 10px; font-size: 13px;">
+                            <option value="">All Batches</option>
+                        </select>
+                        <button id="btn-refresh-students" class="btn-sm btn-edit" title="Refresh list">↻ Refresh</button>
+                    </div>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <table class="custom-table" id="students-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>ID</th>
+                                <th>Batch</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-list-body">
+                        </tbody>
+                    </table>
+                    <div id="students-empty" class="empty hidden" style="padding: 40px 20px;">
+                        <div class="empty-icon">👥</div>
+                        <div class="empty-text">No students registered yet.<br>Use the form on the right to add one.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Register New Student Form -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Register New Student</div>
+                </div>
+                <div class="panel-body">
+                    <form id="form-register">
+                        <div class="form-group">
+                            <label class="form-label" for="student_id">Student ID</label>
+                            <input type="text" id="student_id" name="student_id" class="form-input" required placeholder="e.g., S101">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="name">Full Name</label>
+                            <input type="text" id="name" name="name" class="form-input" required placeholder="e.g., John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="batch">Assign Batch</label>
+                            <select id="batch" name="batch" class="form-input" required>
+                            </select>
+                            <div class="form-hint">Create batches in Manage Batches before registering.</div>
+                        </div>
+                        <div class="form-group file-upload">
+                            <label for="reg_photo" class="upload-btn">
+                                <span>📷 Choose Reference Photo</span>
+                            </label>
+                            <input type="file" id="reg_photo" name="file" accept="image/*" required>
+                            <span id="reg_photo_name" class="file-name">No file chosen</span>
+                            <div class="image-preview-container" id="reg_preview_container" style="display: none;">
+                                <img id="reg_photo_preview" src="#" alt="Preview">
+                            </div>
+                        </div>
+                        <button type="submit" class="create-btn">➕ Register Student</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Mark Attendance View -->
+    <section id="view-attendance" class="view">
+        <div class="panel" style="max-width: 600px; margin: 0 auto;">
+            <div class="panel-header">
+                <div class="panel-title">Mark Attendance</div>
+            </div>
+            <div class="panel-body">
+                <div class="att-mode-switcher">
+                    <button id="mode-selfie-btn" class="mode-btn active" type="button">📸 Group Selfie</button>
+                    <button id="mode-cctv-btn" class="mode-btn" type="button">📷 CCTV Camera</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label class="form-label" for="att_batch">Select Batch</label>
+                    <select id="att_batch" name="batch" class="form-input">
+                        <option value="">All Batches</option>
+                    </select>
+                </div>
+
+                <!-- MODE 1: Group Selfie -->
+                <div id="mode-selfie-panel">
+                    <form id="form-attendance">
+                        <div class="form-group file-upload">
+                            <label for="att_photo" class="upload-btn">
+                                <span>📁 Choose Group Photo</span>
+                            </label>
+                            <input type="file" id="att_photo" name="file" accept="image/*" required>
+                            <span id="att_photo_name" class="file-name">No file chosen</span>
+                            <div class="image-preview-container">
+                                <img id="att_photo_preview" src="#" alt="Preview">
+                            </div>
+                        </div>
+                        <button type="submit" class="create-btn">Process Attendance</button>
+                    </form>
+                </div>
+
+                <!-- MODE 2: CCTV Camera -->
+                <div id="mode-cctv-panel" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="att_camera_select">Select Camera</label>
+                        <select id="att_camera_select" class="form-input">
+                            <option value="">-- Select a Camera --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label class="form-label" for="cctv_att_date">Attendance Date</label>
+                        <input type="date" id="cctv_att_date" class="form-input">
+                    </div>
+                    <div class="form-hint" style="margin-top: 10px;">
+                        Turn ON the CCTV toggle in the sidebar to begin recording. Then click <strong>View Attendance</strong> to see who was captured.
+                    </div>
+                    <button id="btn-view-cctv-attendance" class="create-btn" style="margin-top: 1.2rem;" type="button">
+                        👁️ View Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selfie Mode Results Section -->
+        <div id="attendance-results" class="panel hidden" style="max-width: 600px; margin: 20px auto 0;">
+            <div class="panel-header">
+                <div class="panel-title">Attendance Results</div>
+                <div class="panel-count" id="res-meta"></div>
+            </div>
+            <div class="panel-body">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody id="present-list">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CCTV Attendance Results Panel -->
+        <div id="cctv-attendance-results" class="hidden" style="max-width: 900px; margin: 24px auto 0;">
+            <div class="panel">
+                <div class="panel-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <div class="panel-title" id="cctv-res-title">📷 CCTV Captured Attendance</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;" id="cctv-res-meta"></div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--green);">
+                            <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+                            <span id="cctv-present-count">0 Present</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#ef4444;">
+                            <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+                            <span id="cctv-absent-count">0 Absent</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="cctv-student-cards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px;"></div>
+                    <div id="cctv-empty-state" class="hidden" style="text-align:center; padding: 40px 0; color: var(--text-secondary);">
+                        <div style="font-size:40px; margin-bottom:10px;">📭</div>
+                        <div>No attendance records found for this selection.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- View Records View -->
+    <section id="view-records" class="view">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Attendance Records</div>
+            </div>
+            <div class="panel-body">
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-end;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <label class="form-label" for="record-date">Select Date</label>
+                        <input type="date" id="record-date" name="date" class="form-input">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <label class="form-label" for="record-batch">Select Batch</label>
+                        <select id="record-batch" name="batch" class="form-input">
+                            <option value="">All Batches</option>
+                        </select>
+                    </div>
+                    <button id="btn-view-records" class="create-btn" style="width: auto; margin: 0; padding: 10px 20px;">View</button>
+                    <button id="btn-download-csv" class="btn-sm btn-edit" style="height: 40px;">Export CSV</button>
+                    <button id="btn-download-excel" class="btn-sm btn-edit" style="height: 40px; background: rgba(34,197,94,0.1); color: var(--green); border-color: rgba(34,197,94,0.3);">Export Excel</button>
+                </div>
+
+                <div id="records-results" class="hidden">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Photo</th>
+                                <th>ID</th>
+                                <th>Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CCTV Manager View -->
+    <section id="view-cctv" class="view">
+        <div class="grid2">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Registered Cameras</div>
+                </div>
+                <div class="panel-body">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Batch</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cctv-list-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Add New Camera</div>
+                </div>
+                <div class="panel-body">
+                    <form id="form-cctv">
+                        <div class="form-group">
+                            <label class="form-label" for="cctv_id">Camera ID</label>
+                            <input type="text" id="cctv_id" name="camera_id" class="form-input" required placeholder="e.g., cam_01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cctv_name">Camera Name</label>
+                            <input type="text" id="cctv_name" name="name" class="form-input" required placeholder="e.g., Front Entrance">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cctv_url">RTSP URL</label>
+                            <input type="text" id="cctv_url" name="rtsp_url" class="form-input" required placeholder="rtsp://admin:pass@ip:554/cam">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cctv_batch">Assigned Batch</label>
+                            <select id="cctv_batch" name="batch" class="form-input" required>
+                                <option value="Default">Default</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="create-btn">Add Camera</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Manage Batches View -->
+    <section id="view-batches" class="view">
+        <div class="grid2">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Existing Batches</div>
+                </div>
+                <div class="panel-body">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Batch Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batches-list-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Create New Batch</div>
+                </div>
+                <div class="panel-body">
+                    <form id="form-batch">
+                        <div class="form-group">
+                            <label class="form-label" for="new_batch_name">Batch Name</label>
+                            <input type="text" id="new_batch_name" name="name" class="form-input" required placeholder="e.g., 2026 CS Morning">
+                            <div class="form-hint">Create a batch before registering students.</div>
+                        </div>
+                        <button type="submit" class="create-btn">Create Batch</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  </div><!-- end content -->
+</main>
+
+<!-- Loading Overlay -->
+<div id="loading" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p style="margin-top: 15px; font-weight: 500; color: var(--text);">Processing...</p>
+</div>
+
+<!-- Profile Modal -->
+<div id="profile-modal" class="modal hidden">
+    <div class="modal-content">
+        <span id="close-modal" class="close-modal-btn">&times;</span>
+        <h2 style="margin-bottom: 1rem; font-family: 'Space Grotesk', sans-serif;">Student Profile</h2>
+        <div id="profile-content">
+            <!-- dynamically populated -->
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toastMsg">Success</span>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
